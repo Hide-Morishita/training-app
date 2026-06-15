@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BENCH 100 — 自宅トレ ベンチプレス100kg達成プログラム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --paper:#F4F2EC;
+  --surface:#FFFFFF;
+  --ink:#1A1916;
+  --ink-soft:#46443E;
+  --muted:#8C887E;
+  --line:#E2DFD6;
+  --line-strong:#CFCBBF;
+  --clay:#D6452F;
+  --clay-dark:#A6311F;
+  --green:#2E6B53;
+  --green-soft:#E4EFE9;
+  --amber:#C77A18;
+  --amber-soft:#F8EDD9;
+  --blue:#2B5F8A;
+  --blue-soft:#E6EEF4;
+  --clay-soft:#FBE7E2;
+  --radius:14px;
+  --radius-sm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.01em}
+h1,h2,h3{font-family:'Oswald',sans-serif;font-weight:600;line-height:1.15;letter-spacing:.01em}
+
+/* Header */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--ink);color:#F4F2EC;
+  border-bottom:3px solid var(--clay);
+}
+.topbar-inner{max-width:1040px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-family:'Oswald',sans-serif;font-weight:700;font-size:22px;letter-spacing:.04em;display:flex;align-items:baseline;gap:8px}
+.logo .goal{color:var(--clay);font-size:22px}
+.logo .small{font-size:11px;font-weight:400;letter-spacing:.18em;color:#A9A599;text-transform:uppercase}
+.tagline{font-size:12px;color:#A9A599;margin-left:auto;letter-spacing:.04em}
+
+/* Nav */
+nav{position:sticky;top:55px;z-index:40;background:var(--paper);border-bottom:1px solid var(--line);}
+.nav-inner{max-width:1040px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-btn{
+  flex-shrink:0;border:none;background:transparent;cursor:pointer;
+  font-family:'Oswald',sans-serif;font-weight:500;font-size:14px;letter-spacing:.04em;
+  color:var(--muted);padding:14px 16px;border-bottom:3px solid transparent;
+  transition:color .15s,border-color .15s;white-space:nowrap;
+}
+.nav-btn:hover{color:var(--ink)}
+.nav-btn.active{color:var(--ink);border-bottom-color:var(--clay)}
+.nav-btn .ic{margin-right:6px;font-size:13px}
+
+main{max-width:1040px;margin:0 auto;padding:24px 20px 80px}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.section-eyebrow{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--clay);font-weight:600;margin-bottom:6px}
+h2.view-title{font-size:30px;margin-bottom:4px}
+.view-sub{color:var(--ink-soft);font-size:15px;margin-bottom:24px;max-width:680px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+
+/* Dashboard hero meter */
+.hero{background:var(--ink);color:#F4F2EC;border-radius:var(--radius);padding:28px;position:relative;overflow:hidden}
+.hero-label{font-family:'Oswald',sans-serif;letter-spacing:.18em;font-size:12px;text-transform:uppercase;color:#A9A599;margin-bottom:14px}
+.hero-nums{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.hero-current{font-family:'Oswald',sans-serif;font-weight:700;font-size:64px;line-height:.9;color:#fff}
+.hero-current .unit{font-size:24px;color:#A9A599;margin-left:4px}
+.hero-arrow{font-size:28px;color:var(--clay)}
+.hero-goal{font-family:'Oswald',sans-serif;font-weight:600;font-size:34px;color:var(--clay)}
+.hero-goal .unit{font-size:16px}
+.meter{height:14px;background:#33312C;border-radius:99px;overflow:hidden;position:relative}
+.meter-fill{height:100%;background:linear-gradient(90deg,var(--clay),#F0764C);border-radius:99px;width:0;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.meter-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#A9A599;font-family:'Oswald',sans-serif;letter-spacing:.05em}
+
+/* Stat cards */
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.stat-label{font-size:12px;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
+.stat-value{font-family:'Oswald',sans-serif;font-weight:600;font-size:30px;color:var(--ink);line-height:1}
+.stat-value .unit{font-size:14px;color:var(--muted);font-weight:400;margin-left:3px}
+.stat-foot{font-size:12px;color:var(--green);margin-top:6px;font-weight:500}
+.stat-foot.flat{color:var(--muted)}
+
+/* Today schedule */
+.today-day{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:8px}
+.today-day .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--clay)}
+.today-day.rest .dot{background:var(--muted)}
+.today-day .d-name{font-family:'Oswald',sans-serif;font-weight:500;font-size:16px}
+.today-day .d-focus{font-size:13px;color:var(--muted);margin-left:auto}
+
+/* Phase tabs */
+.phase-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.ptab{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:8px 18px;cursor:pointer;font-family:'Oswald',sans-serif;font-weight:500;font-size:14px;letter-spacing:.03em;color:var(--ink-soft);transition:all .15s}
+.ptab:hover{border-color:var(--ink)}
+.ptab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ppanel{display:none}.ppanel.active{display:block}
+.phase-banner{border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;border:1px solid var(--line)}
+.phase-banner.p1{background:var(--blue-soft);border-color:#C6D8E6}
+.phase-banner.p2{background:var(--green-soft);border-color:#C3DDD0}
+.phase-banner.p3{background:var(--amber-soft);border-color:#ECD9B4}
+.phase-banner h3{font-size:20px;margin-bottom:4px}
+.phase-banner .wk{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.07);display:inline-block;margin-left:8px;vertical-align:middle}
+.phase-banner p{font-size:14px;color:var(--ink-soft)}
+
+.day-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column}
+.day-card.key{border-color:var(--clay);border-width:1.5px}
+.dc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.dc-day{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.dc-tag{font-size:10px;font-family:'Oswald',sans-serif;letter-spacing:.06em;padding:2px 8px;border-radius:99px;text-transform:uppercase}
+.dc-tag.chest{background:var(--clay-soft);color:var(--clay-dark)}
+.dc-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;margin-bottom:12px}
+.ex-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
+.ex-row .e-n{color:var(--ink)}
+.ex-row .e-s{color:var(--muted);font-family:'Oswald',sans-serif;white-space:nowrap;flex-shrink:0}
+.rest-tile{background:repeating-linear-gradient(45deg,var(--surface),var(--surface) 10px,#FAF8F3 10px,#FAF8F3 20px);border:1px dashed var(--line-strong);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+
+.callout{background:var(--surface);border-left:3px solid var(--clay);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:14px 18px;margin-top:18px;font-size:14px;color:var(--ink-soft)}
+.callout strong{color:var(--ink)}
+
+/* Weight table */
+table.wt{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.wt th{background:var(--ink);color:#F4F2EC;font-family:'Oswald',sans-serif;font-weight:500;letter-spacing:.05em;text-align:left;padding:11px 12px;font-size:12px}
+table.wt td{padding:10px 12px;border-top:1px solid var(--line)}
+table.wt tr:hover td{background:#FAF8F3}
+.pill{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.04em;padding:2px 9px;border-radius:99px}
+.pill.b{background:var(--blue-soft);color:var(--blue)}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.a{background:var(--amber-soft);color:var(--amber)}
+.wt .goal-row td{background:var(--clay-soft)!important;font-weight:600}
+
+/* Exercise library */
+.ex-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.fchip{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-soft);transition:all .15s}
+.fchip:hover{border-color:var(--ink)}
+.fchip.active{background:var(--clay);color:#fff;border-color:var(--clay)}
+.ex-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.ex-card-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.ex-card-head .cat{font-size:10px;font-family:'Oswald',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;flex-shrink:0;margin-top:3px}
+.cat.c-chest{background:var(--clay-soft);color:var(--clay-dark)}
+.cat.c-back{background:var(--blue-soft);color:var(--blue)}
+.cat.c-sh{background:var(--amber-soft);color:var(--amber)}
+.cat.c-leg{background:var(--green-soft);color:var(--green)}
+.cat.c-arm{background:#EFE7F5;color:#6A4A8A}
+.cat.c-core{background:#EAE6DA;color:#7A5C1E}
+.ex-card h3{font-size:20px;margin-bottom:2px}
+.ex-card .role{font-size:13px;color:var(--muted)}
+.ex-why{font-size:14px;color:var(--ink-soft);margin-bottom:14px}
+.cue-title{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--clay);margin-bottom:8px;font-weight:600}
+.cues{list-style:none;display:grid;gap:7px}
+.cues li{font-size:13.5px;color:var(--ink-soft);padding-left:22px;position:relative}
+.cues li::before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;background:var(--clay);border-radius:2px}
+.ex-tip{margin-top:14px;background:#FAF8F3;border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 14px;font-size:13px;color:var(--ink-soft)}
+.ex-tip b{color:var(--ink)}
+
+/* Forms */
+.form-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+.form-card h3{font-size:19px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin-bottom:6px}
+input,select,textarea{
+  width:100%;font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:11px 13px;transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--clay);box-shadow:0 0 0 3px var(--clay-soft)}
+textarea{resize:vertical;min-height:70px;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{
+  font-family:'Oswald',sans-serif;font-weight:500;letter-spacing:.04em;font-size:15px;
+  background:var(--clay);color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:12px 22px;cursor:pointer;transition:background .15s,transform .1s;
+}
+.btn:hover{background:var(--clay-dark)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line-strong)}
+.btn.ghost:hover{background:var(--paper);color:var(--ink)}
+.btn.sm{font-size:13px;padding:8px 14px}
+.btn.danger{background:transparent;color:var(--clay);border:1px solid var(--clay-soft)}
+.btn.danger:hover{background:var(--clay-soft)}
+
+/* dynamic exercise log rows */
+.log-ex-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.log-ex-row input,.log-ex-row select{padding:9px 10px;font-size:14px}
+.log-ex-row .rm{background:transparent;border:1px solid var(--line-strong);color:var(--muted);border-radius:8px;width:34px;height:38px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.log-ex-row .rm:hover{border-color:var(--clay);color:var(--clay)}
+.mini-head{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;font-size:11px;color:var(--muted);font-family:'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;padding:0 2px}
+
+/* history */
+.hist-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px}
+.hist-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.hist-date{font-family:'Oswald',sans-serif;font-weight:600;font-size:16px}
+.hist-type{font-size:11px;font-family:'Oswald',sans-serif;letter-spacing:.05em;padding:2px 10px;border-radius:99px;background:var(--clay-soft);color:var(--clay-dark)}
+.hist-bw{font-size:12px;color:var(--muted);margin-left:auto}
+.hist-ex{font-size:13px;color:var(--ink-soft);padding:4px 0;display:flex;justify-content:space-between;border-top:1px dashed var(--line)}
+.hist-ex .v{font-family:'Oswald',sans-serif;color:var(--ink)}
+.hist-notes{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+.hist-del{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;margin-top:6px;text-decoration:underline}
+.hist-del:hover{color:var(--clay)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .big{font-family:'Oswald',sans-serif;font-size:18px;color:var(--ink-soft);margin-bottom:4px}
+
+.chart-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.chart-wrap h3{font-size:17px;margin-bottom:4px}
+.chart-wrap .ch-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.canvas-box{position:relative;height:260px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;z-index:100;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.data-note{font-size:12px;color:var(--muted);margin-top:24px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);display:flex;gap:10px;align-items:flex-start}
+
+@media(max-width:560px){
+  .hero-current{font-size:48px}
+  .row2,.row3{grid-template-columns:1fr}
+  .log-ex-row{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .log-ex-row .ex-name-in{grid-column:1/-1}
+  .log-ex-row .rm{grid-column:1/-1;width:100%}
+  .mini-head{display:none}
+  h2.view-title{font-size:24px}
+  .hero-current{font-size:52px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">BENCH<span class="goal">100</span><span class="small">home strength program</span></div>
+    <div class="tagline">85kg → 100kg / 自宅トレ</div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" data-v="dash"><span class="ic">◈</span>ダッシュボード</button>
+    <button class="nav-btn" data-v="log"><span class="ic">✎</span>記録する</button>
+    <button class="nav-btn" data-v="progress"><span class="ic">◹</span>進捗グラフ</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===================== DASHBOARD ===================== -->
+<section id="dash" class="view active">
+  <div class="hero">
+    <div class="hero-label">現在のベンチプレス最大重量</div>
+    <div class="hero-nums">
+      <span class="hero-current"><span id="heroMax">85</span><span class="unit">kg</span></span>
+      <span class="hero-arrow">→</span>
+      <span class="hero-goal">100<span class="unit">kg</span></span>
+    </div>
+    <div class="meter"><div class="meter-fill" id="heroMeter"></div></div>
+    <div class="meter-foot"><span>START 85kg</span><span id="heroPct">0%</span><span>GOAL 100kg</span></div>
+  </div>
+
+  <div class="grid g4" style="margin-top:14px">
+    <div class="stat">
+      <div class="stat-label">現在の体重</div>
+      <div class="stat-value"><span id="statBw">—</span><span class="unit">kg</span></div>
+      <div class="stat-foot flat" id="statBwFoot">未記録</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">ベンチ自己ベスト</div>
+      <div class="stat-value"><span id="statMax">85</span><span class="unit">kg</span></div>
+      <div class="stat-foot" id="statMaxFoot">あと15kg</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">今月のトレ回数</div>
+      <div class="stat-value"><span id="statSessions">0</span><span class="unit">回</span></div>
+      <div class="stat-foot flat">記録ベース</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">体重あたりベンチ</div>
+      <div class="stat-value"><span id="statRatio">—</span><span class="unit">倍</span></div>
+      <div class="stat-foot flat">体重×倍率</div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px">
+    <div class="section-eyebrow">Weekly split</div>
+    <h2 class="view-title" style="font-size:22px;margin-bottom:14px">今週のスケジュール（週5回）</h2>
+    <div id="weekSchedule"></div>
+  </div>
+
+  <div class="callout">
+    <strong>使い方：</strong>「記録する」タブで毎日の体重とトレ内容を残すと、ここの数値と進捗グラフが自動で更新されます。ベンチの自己ベストを更新したら、最初に体重とベンチ記録を入れておきましょう。
+  </div>
+</section>
+
+
+<!-- ===================== LOG ===================== -->
+<section id="log" class="view">
+  <div class="section-eyebrow">Daily log</div>
+  <h2 class="view-title">記録する</h2>
+  <p class="view-sub">毎日の体重と、その日のトレーニング内容を記録します。データはこの端末のブラウザ内に保存されます。</p>
+
+  <!-- Bodyweight -->
+  <div class="form-card">
+    <h3>体重を記録</h3>
+    <div class="row2">
+      <div class="field"><label>日付</label><input type="date" id="bwDate"></div>
+      <div class="field"><label>体重 (kg)</label><input type="number" id="bwVal" step="0.1" placeholder="例: 67.5"></div>
+    </div>
+    <button class="btn" onclick="saveBodyweight()">体重を保存</button>
+  </div>
+
+  <!-- Workout -->
+  <div class="form-card">
+    <h3>トレーニングを記録</h3>
+    <div class="row2">
+      <div class="field"><label>日付</label><input type="date" id="woDate"></div>
+      <div class="field"><label>メニュー（部位）</label>
+        <select id="woType">
+          <option>胸（重量日）</option>
+          <option>胸（補強・技術日）</option>
+          <option>背中・二頭</option>
+          <option>肩・三頭</option>
+          <option>脚（スクワット）</option>
+          <option>その他</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>種目（重量・回数・セット）</label>
+      <div class="mini-head"><span>種目</span><span>重量kg</span><span>回数</span><span>セット</span><span></span></div>
+      <div id="exRows"></div>
+      <button class="btn ghost sm" onclick="addExRow()" style="margin-top:6px">＋ 種目を追加</button>
+    </div>
+
+    <div class="field"><label>メモ（調子・気づきなど）</label><textarea id="woNotes" placeholder="例: ボトムが安定してきた。85kg×3が余裕あり。"></textarea></div>
+    <button class="btn" onclick="saveWorkout()">トレーニングを保存</button>
+  </div>
+
+  <!-- History -->
+  <div style="margin-top:30px">
+    <div class="section-eyebrow">History</div>
+    <h2 class="view-title" style="font-size:22px;margin-bottom:16px">記録の履歴</h2>
+    <div id="histList"></div>
+  </div>
+
+  <div class="data-note">
+    <span style="color:var(--clay)">●</span>
+    <span>記録はこのブラウザ（端末）内にのみ保存されます。別の端末やブラウザには共有されません。下のボタンでバックアップ（書き出し）・復元（読み込み）ができます。<br>
+    <span style="display:inline-flex;gap:8px;margin-top:10px">
+      <button class="btn ghost sm" onclick="exportData()">データを書き出す</button>
+      <button class="btn ghost sm" onclick="document.getElementById('importFile').click()">データを読み込む</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </span></span>
+  </div>
+</section>
+
+<!-- ===================== PROGRESS ===================== -->
+<section id="progress" class="view">
+  <div class="section-eyebrow">Progress</div>
+  <h2 class="view-title">進捗グラフ</h2>
+  <p class="view-sub">体重とベンチプレスの推移を可視化します。記録を続けるほど、線が伸びていきます。</p>
+
+  <div class="grid g2">
+    <div class="stat">
+      <div class="stat-label">体重の変化（最新 − 最初）</div>
+      <div class="stat-value"><span id="bwDelta">—</span><span class="unit">kg</span></div>
+      <div class="stat-foot flat" id="bwRange">記録なし</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">ベンチの伸び（記録上の最大）</div>
+      <div class="stat-value"><span id="benchDelta">—</span><span class="unit">kg</span></div>
+      <div class="stat-foot flat" id="benchRange">記録なし</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap" style="margin-top:18px">
+    <h3>体重の推移</h3>
+    <div class="ch-sub">日々の体重記録</div>
+    <div class="canvas-box"><canvas id="bwChart"></canvas></div>
+  </div>
+
+  <div class="chart-wrap">
+    <h3>ベンチプレス重量の推移</h3>
+    <div class="ch-sub">記録したベンチの「その日の最大重量」</div>
+    <div class="canvas-box"><canvas id="benchChart"></canvas></div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DATA: PROGRAM ============ */
+const PROGRAM = {
+  p1:[
+    {day:"月",name:"胸（重量日）",key:true,ex:[["バーベルベンチプレス","4×6–8"],["クローズグリップベンチ","3×8–10"],["ディップス（足にプレート挟む）","3×8–12"]]},
+    {day:"火",name:"背中・二頭",ex:[["懸垂（リュックに加重）","4×6–8"],["バーベルロウ","4×8"],["チンアップ","3×限界"],["バーベルカール","3×10"]]},
+    {day:"水",name:"脚（スクワット）",ex:[["バーベルスクワット","4×8"],["ぶら下がりレッグレイズ","3×12"]]},
+    {day:"木",name:"肩・三頭",ex:[["バーベルОHプレス","4×8"],["バーベルフロントレイズ","3×12"],["スカルクラッシャー","3×10"],["ディップス","3×限界"]]},
+    {day:"金",name:"胸（技術日）",key:true,ex:[["ベンチプレス（軽め）","4×10–12"],["ナローグリップベンチ","3×10"],["ポーズベンチ（2秒止め）","3×6"]]}
+  ],
+  p2:[
+    {day:"月",name:"胸（重量日）",key:true,ex:[["ベンチプレス（メイン）","5×3–5"],["クローズグリップベンチ","3×5"],["ディップス（加重）","3×5"]]},
+    {day:"火",name:"背中・補助",ex:[["懸垂（加重）","5×3–5"],["バーベルロウ","4×6"],["バンドフェイスプル","3×15"]]},
+    {day:"水",name:"脚（スクワット）",ex:[["バーベルスクワット","4×5"],["ぶら下がりレッグレイズ","3×12"]]},
+    {day:"木",name:"肩・三頭",ex:[["バーベルОHプレス","4×5"],["スカルクラッシャー","3×8"],["ナローベンチ","3×8"]]},
+    {day:"金",name:"胸（補強日）",key:true,ex:[["ベンチプレス（中重量）","4×6–8"],["ポーズベンチ（2秒止め）","3×5"],["ディップス（加重）","3×8"]]}
+  ],
+  p3:[
+    {day:"月",name:"胸（最重量日）",key:true,ex:[["ベンチプレス","6×1–3"],["クローズグリップベンチ","3×3"],["ディップス（加重）","2×5"]]},
+    {day:"火",name:"背中（維持）",ex:[["懸垂（加重）","4×3"],["バーベルロウ","3×5"]]},
+    {day:"水",name:"完全休養",rest:true,ex:[["ストレッチ・睡眠・栄養に集中",""]]},
+    {day:"木",name:"胸（動作確認）",key:true,ex:[["ベンチプレス（70%）","3×3"],["フォーム確認のみ",""]]},
+    {day:"金",name:"脚・体幹（軽め）",ex:[["バーベルスクワット（軽め）","3×5"],["ぶら下がりレッグレイズ","2×12"]]}
+  ]
+};
+
+
+/* ============ STORAGE ============ */
+const KEY_BW="bench100_bodyweight";
+const KEY_WO="bench100_workouts";
+const GOAL=100, START=85;
+
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+let bodyweights=load(KEY_BW);
+let workouts=load(KEY_WO);
+
+/* ============ NAV ============ */
+document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.v).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(b.dataset.v==='progress') renderCharts();
+  };
+});
+
+/* ============ WEEK SCHEDULE (dashboard) ============ */
+function renderWeek(){
+  const wk=PROGRAM.p1;
+  const wrap=document.getElementById('weekSchedule');
+  wrap.innerHTML=wk.map(d=>`
+    <div class="today-day${d.rest?' rest':''}">
+      <span class="dot"></span>
+      <span class="d-name">${d.day}曜 — ${d.name}</span>
+    </div>`).join('')+
+    `<div class="today-day rest"><span class="dot"></span><span class="d-name">土・日 — 休養</span></div>`;
+}
+renderWeek();
+
+
+/* ============ LOG: exercise rows ============ */
+const EX_OPTIONS=["バーベルベンチプレス","クローズグリップベンチ","ポーズベンチ","ディップス(加重)","懸垂(加重)","バーベルロウ","チンアップ","バーベルОHプレス","バーベルフロントレイズ","スカルクラッシャー","バーベルカール","バーベルスクワット","ぶら下がりレッグレイズ","その他"];
+function addExRow(name="",w="",r="",s=""){
+  const div=document.createElement('div');
+  div.className='log-ex-row';
+  const opts=EX_OPTIONS.map(o=>`<option ${o===name?'selected':''}>${o}</option>`).join('');
+  div.innerHTML=`
+    <select class="ex-name-in">${opts}</select>
+    <input type="number" step="0.5" class="ex-w" placeholder="kg" value="${w}">
+    <input type="number" class="ex-r" placeholder="回" value="${r}">
+    <input type="number" class="ex-s" placeholder="set" value="${s}">
+    <button class="rm" onclick="this.parentElement.remove()">×</button>`;
+  document.getElementById('exRows').appendChild(div);
+}
+addExRow("バーベルベンチプレス");
+
+/* ============ SAVE ============ */
+function today(){return new Date().toISOString().slice(0,10)}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+function saveBodyweight(){
+  const date=document.getElementById('bwDate').value||today();
+  const val=parseFloat(document.getElementById('bwVal').value);
+  if(!val||val<=0){toast('体重を入力してください');return}
+  bodyweights=bodyweights.filter(b=>b.date!==date);
+  bodyweights.push({date,weight:val});
+  bodyweights.sort((a,b)=>a.date.localeCompare(b.date));
+  save(KEY_BW,bodyweights);
+  document.getElementById('bwVal').value='';
+  toast('体重を保存しました');
+  refreshDashboard();
+}
+
+function saveWorkout(){
+  const date=document.getElementById('woDate').value||today();
+  const type=document.getElementById('woType').value;
+  const notes=document.getElementById('woNotes').value.trim();
+  const entries=[];
+  document.querySelectorAll('#exRows .log-ex-row').forEach(row=>{
+    const name=row.querySelector('.ex-name-in').value;
+    const w=parseFloat(row.querySelector('.ex-w').value)||null;
+    const r=parseInt(row.querySelector('.ex-r').value)||null;
+    const s=parseInt(row.querySelector('.ex-s').value)||null;
+    if(w||r||s) entries.push({name,w,r,s});
+  });
+  if(entries.length===0&&!notes){toast('種目かメモを入力してください');return}
+  workouts.push({id:Date.now(),date,type,notes,entries});
+  workouts.sort((a,b)=>b.date.localeCompare(a.date));
+  save(KEY_WO,workouts);
+  document.getElementById('woNotes').value='';
+  document.getElementById('exRows').innerHTML='';
+  addExRow("バーベルベンチプレス");
+  toast('トレーニングを保存しました');
+  renderHistory();
+  refreshDashboard();
+}
+
+/* ============ HISTORY ============ */
+function renderHistory(){
+  const wrap=document.getElementById('histList');
+  if(workouts.length===0){
+    wrap.innerHTML=`<div class="empty"><div class="big">まだ記録がありません</div>上のフォームから今日のトレーニングを記録しましょう。</div>`;
+    return;
+  }
+  wrap.innerHTML=workouts.map(w=>{
+    const bw=bodyweights.find(b=>b.date===w.date);
+    const exs=w.entries.map(e=>{
+      const parts=[];
+      if(e.w)parts.push(e.w+'kg');
+      if(e.r)parts.push(e.r+'回');
+      if(e.s)parts.push(e.s+'set');
+      return `<div class="hist-ex"><span>${e.name}</span><span class="v">${parts.join(' × ')||'—'}</span></div>`;
+    }).join('');
+    return `<div class="hist-item">
+      <div class="hist-head">
+        <span class="hist-date">${fmtDate(w.date)}</span>
+        <span class="hist-type">${w.type}</span>
+        ${bw?`<span class="hist-bw">体重 ${bw.weight}kg</span>`:''}
+      </div>
+      ${exs}
+      ${w.notes?`<div class="hist-notes">"${w.notes}"</div>`:''}
+      <button class="hist-del" onclick="delWorkout(${w.id})">この記録を削除</button>
+    </div>`;
+  }).join('');
+}
+function delWorkout(id){
+  if(!confirm('この記録を削除しますか？'))return;
+  workouts=workouts.filter(w=>w.id!==id);
+  save(KEY_WO,workouts);
+  renderHistory();refreshDashboard();
+  toast('削除しました');
+}
+function fmtDate(d){const dt=new Date(d+'T00:00');const wd=['日','月','火','水','木','金','土'][dt.getDay()];return `${dt.getMonth()+1}/${dt.getDate()}(${wd})`}
+
+/* ============ DASHBOARD REFRESH ============ */
+function benchMaxFromLogs(){
+  let max=START;
+  workouts.forEach(w=>w.entries.forEach(e=>{
+    if(e.name.includes('ベンチプレス')&&!e.name.includes('ポーズ')&&!e.name.includes('クローズ')&&e.w&&e.w>max)max=e.w;
+  }));
+  return max;
+}
+function refreshDashboard(){
+  const max=benchMaxFromLogs();
+  const pct=Math.max(0,Math.min(100,Math.round((max-START)/(GOAL-START)*100)));
+  document.getElementById('heroMax').textContent=max;
+  document.getElementById('heroMeter').style.width=pct+'%';
+  document.getElementById('heroPct').textContent=pct+'%';
+  document.getElementById('statMax').textContent=max;
+  const remain=Math.max(0,GOAL-max);
+  document.getElementById('statMaxFoot').textContent=remain>0?`あと${remain}kg`:'目標達成！🎯';
+
+  // bodyweight
+  if(bodyweights.length){
+    const latest=bodyweights[bodyweights.length-1];
+    document.getElementById('statBw').textContent=latest.weight;
+    document.getElementById('statBwFoot').textContent=`最終記録 ${fmtDate(latest.date)}`;
+    document.getElementById('statBwFoot').className='stat-foot flat';
+    document.getElementById('statRatio').textContent=(max/latest.weight).toFixed(2);
+  }else{
+    document.getElementById('statBw').textContent='—';
+    document.getElementById('statRatio').textContent='—';
+  }
+  // sessions this month
+  const ym=today().slice(0,7);
+  document.getElementById('statSessions').textContent=workouts.filter(w=>w.date.slice(0,7)===ym).length;
+}
+
+/* ============ CHARTS ============ */
+let bwChartObj,benchChartObj;
+const CHART_FONT={family:'Inter'};
+function renderCharts(){
+  // stats
+  if(bodyweights.length>=1){
+    const first=bodyweights[0].weight,last=bodyweights[bodyweights.length-1].weight;
+    const d=(last-first).toFixed(1);
+    document.getElementById('bwDelta').textContent=(d>0?'+':'')+d;
+    document.getElementById('bwRange').textContent=`${fmtDate(bodyweights[0].date)} → ${fmtDate(bodyweights[bodyweights.length-1].date)}`;
+  }
+  const benchPts=benchSeries();
+  if(benchPts.length>=1){
+    const d=(benchPts[benchPts.length-1].y-benchPts[0].y);
+    document.getElementById('benchDelta').textContent=(d>0?'+':'')+d;
+    document.getElementById('benchRange').textContent=`${benchPts[0].y}kg → ${benchPts[benchPts.length-1].y}kg`;
+  }
+
+  drawBwChart();drawBenchChart();
+}
+function benchSeries(){
+  const map={};
+  workouts.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(w=>{
+    w.entries.forEach(e=>{
+      if(e.name.includes('ベンチプレス')&&!e.name.includes('ポーズ')&&!e.name.includes('クローズ')&&e.w){
+        if(!map[w.date]||e.w>map[w.date])map[w.date]=e.w;
+      }
+    });
+  });
+  return Object.keys(map).sort().map(d=>({x:d,y:map[d]}));
+}
+function baseOpts(){return{
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+    x:{grid:{display:false},ticks:{font:CHART_FONT,color:'#8C887E',maxRotation:0,autoSkip:true,maxTicksLimit:7,callback:function(v){const l=this.getLabelForValue(v);return l?fmtDate(l):l}}},
+    y:{grid:{color:'#E2DFD6'},ticks:{font:CHART_FONT,color:'#8C887E'}}
+  }
+};}
+function drawBwChart(){
+  const ctx=document.getElementById('bwChart');
+  if(bwChartObj)bwChartObj.destroy();
+  if(bodyweights.length===0){emptyChart(ctx,'体重を記録するとグラフが表示されます');return}
+  bwChartObj=new Chart(ctx,{type:'line',data:{
+    labels:bodyweights.map(b=>b.date),
+    datasets:[{data:bodyweights.map(b=>b.weight),borderColor:'#2E6B53',backgroundColor:'rgba(46,107,83,.08)',fill:true,tension:.3,pointBackgroundColor:'#2E6B53',pointRadius:4,borderWidth:2.5}]
+  },options:baseOpts()});
+}
+function drawBenchChart(){
+  const ctx=document.getElementById('benchChart');
+  if(benchChartObj)benchChartObj.destroy();
+  const pts=benchSeries();
+  if(pts.length===0){emptyChart(ctx,'ベンチプレスを記録するとグラフが表示されます');return}
+  const opts=baseOpts();
+  opts.scales.y.suggestedMax=GOAL+2;
+  benchChartObj=new Chart(ctx,{type:'line',data:{
+    labels:pts.map(p=>p.x),
+    datasets:[
+      {data:pts.map(p=>p.y),borderColor:'#D6452F',backgroundColor:'rgba(214,69,47,.08)',fill:true,tension:.3,pointBackgroundColor:'#D6452F',pointRadius:4,borderWidth:2.5},
+      {data:pts.map(()=>GOAL),borderColor:'#C77A18',borderDash:[6,5],pointRadius:0,borderWidth:1.5,fill:false}
+    ]
+  },options:opts});
+}
+function emptyChart(ctx,msg){
+  const p=ctx.parentElement;
+  p.innerHTML=`<div class="empty" style="padding:60px 20px"><div class="big">${msg}</div></div>`;
+}
+
+/* ============ EXPORT / IMPORT ============ */
+function exportData(){
+  const blob=new Blob([JSON.stringify({bodyweights,workouts},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='bench100_backup_'+today()+'.json';
+  a.click();
+  toast('バックアップを書き出しました');
+}
+function importData(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.bodyweights)bodyweights=d.bodyweights;
+      if(d.workouts)workouts=d.workouts;
+      save(KEY_BW,bodyweights);save(KEY_WO,workouts);
+      renderHistory();refreshDashboard();
+      toast('データを読み込みました');
+    }catch(err){toast('読み込みに失敗しました')}
+  };
+  reader.readAsText(file);
+}
+
+/* ============ INIT ============ */
+document.getElementById('bwDate').value=today();
+document.getElementById('woDate').value=today();
+renderHistory();
+refreshDashboard();
+</script>
+</body>
+</html>
