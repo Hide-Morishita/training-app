@@ -233,15 +233,59 @@ textarea{resize:vertical;min-height:70px;line-height:1.6}
 
 .data-note{font-size:12px;color:var(--muted);margin-top:24px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);display:flex;gap:10px;align-items:flex-start}
 
+/* edit UI */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.form-card.editing{border-color:var(--clay);box-shadow:0 0 0 3px var(--clay-soft)}
+.form-card h3 .editing-badge{font-family:'Oswald';font-size:11px;letter-spacing:.06em;background:var(--clay);color:#fff;padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:middle;display:none}
+.form-card.editing h3 .editing-badge{display:inline-block}
+.icon-btn{background:transparent;border:1px solid var(--line-strong);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--ink-soft);font-family:'Inter',sans-serif;transition:all .15s}
+.icon-btn:hover{border-color:var(--ink);color:var(--ink)}
+.icon-btn.del:hover{border-color:var(--clay);color:var(--clay);background:var(--clay-soft)}
+.hist-actions{display:flex;gap:8px;margin-top:10px}
+/* bodyweight list */
+.bw-list-title{font-family:'Oswald';font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.bw-list{display:flex;flex-direction:column;gap:6px}
+.bw-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-sm);font-size:14px}
+.bw-row .bw-d{font-family:'Oswald';color:var(--ink-soft);min-width:78px}
+.bw-row .bw-w{font-family:'Oswald';font-weight:600;color:var(--ink)}
+.bw-row .bw-acts{margin-left:auto;display:flex;gap:6px}
+
+@media(max-width:760px){
+  main{padding:20px 16px 70px}
+  .hero{padding:22px 20px}
+  .form-card{padding:18px}
+  .card{padding:16px}
+  .canvas-box{height:240px}
+}
 @media(max-width:560px){
-  .hero-current{font-size:48px}
+  .topbar-inner{padding:12px 16px}
+  .logo{font-size:19px}.logo .goal{font-size:19px}
+  .tagline{display:none}
+  nav{top:50px}
+  .nav-btn{padding:12px 13px;font-size:13px}
+  .nav-btn .ic{display:none}
+  main{padding:18px 14px 72px}
+  .hero{padding:20px 16px}
+  .hero-current{font-size:46px}
+  .hero-goal{font-size:26px}
+  .hero-nums{gap:10px}
+  .stat-value{font-size:26px}
+  h2.view-title{font-size:24px}
+  .view-sub{font-size:14px}
   .row2,.row3{grid-template-columns:1fr}
+  .btn{width:100%;text-align:center}
+  .btn-row{flex-direction:column;align-items:stretch}
   .log-ex-row{grid-template-columns:1fr 1fr 1fr;gap:6px}
   .log-ex-row .ex-name-in{grid-column:1/-1}
   .log-ex-row .rm{grid-column:1/-1;width:100%}
   .mini-head{display:none}
-  h2.view-title{font-size:24px}
-  .hero-current{font-size:52px}
+  .canvas-box{height:210px}
+  .bw-row{flex-wrap:wrap;gap:8px}
+  .bw-row .bw-acts{margin-left:0;width:100%}
+  .bw-row .bw-acts .icon-btn{flex:1}
+  .hist-actions .icon-btn{flex:1}
+  .data-note .imp-exp{flex-direction:column;width:100%}
+  .data-note .imp-exp .btn{width:100%}
 }
 </style>
 </head>
@@ -319,18 +363,22 @@ textarea{resize:vertical;min-height:70px;line-height:1.6}
   <p class="view-sub">毎日の体重と、その日のトレーニング内容を記録します。データはこの端末のブラウザ内に保存されます。</p>
 
   <!-- Bodyweight -->
-  <div class="form-card">
-    <h3>体重を記録</h3>
+  <div class="form-card" id="bwCard">
+    <h3 id="bwFormTitle">体重を記録<span class="editing-badge">編集中</span></h3>
     <div class="row2">
       <div class="field"><label>日付</label><input type="date" id="bwDate"></div>
       <div class="field"><label>体重 (kg)</label><input type="number" id="bwVal" step="0.1" placeholder="例: 67.5"></div>
     </div>
-    <button class="btn" onclick="saveBodyweight()">体重を保存</button>
+    <div class="btn-row">
+      <button class="btn" id="bwSaveBtn" onclick="saveBodyweight()">体重を保存</button>
+      <button class="btn ghost" id="bwCancelBtn" onclick="cancelBwEdit()" style="display:none">キャンセル</button>
+    </div>
+    <div id="bwList" class="bw-list"></div>
   </div>
 
   <!-- Workout -->
-  <div class="form-card">
-    <h3>トレーニングを記録</h3>
+  <div class="form-card" id="woCard">
+    <h3 id="woFormTitle">トレーニングを記録<span class="editing-badge">編集中</span></h3>
     <div class="row2">
       <div class="field"><label>日付</label><input type="date" id="woDate"></div>
       <div class="field"><label>メニュー（部位）</label>
@@ -353,7 +401,10 @@ textarea{resize:vertical;min-height:70px;line-height:1.6}
     </div>
 
     <div class="field"><label>メモ（調子・気づきなど）</label><textarea id="woNotes" placeholder="例: ボトムが安定してきた。85kg×3が余裕あり。"></textarea></div>
-    <button class="btn" onclick="saveWorkout()">トレーニングを保存</button>
+    <div class="btn-row">
+      <button class="btn" id="woSaveBtn" onclick="saveWorkout()">トレーニングを保存</button>
+      <button class="btn ghost" id="woCancelBtn" onclick="cancelEdit()" style="display:none">キャンセル</button>
+    </div>
   </div>
 
   <!-- History -->
@@ -366,7 +417,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.6}
   <div class="data-note">
     <span style="color:var(--clay)">●</span>
     <span>記録はこのブラウザ（端末）内にのみ保存されます。別の端末やブラウザには共有されません。下のボタンでバックアップ（書き出し）・復元（読み込み）ができます。<br>
-    <span style="display:inline-flex;gap:8px;margin-top:10px">
+    <span class="imp-exp" style="display:inline-flex;gap:8px;margin-top:10px">
       <button class="btn ghost sm" onclick="exportData()">データを書き出す</button>
       <button class="btn ghost sm" onclick="document.getElementById('importFile').click()">データを読み込む</button>
       <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
@@ -493,23 +544,68 @@ addExRow("バーベルベンチプレス");
 function today(){return new Date().toISOString().slice(0,10)}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 
+let editingId=null;       // workout being edited
+let bwEditingDate=null;   // bodyweight date being edited
+
+/* ---- Bodyweight ---- */
 function saveBodyweight(){
   const date=document.getElementById('bwDate').value||today();
   const val=parseFloat(document.getElementById('bwVal').value);
   if(!val||val<=0){toast('体重を入力してください');return}
+  const wasEditing=!!bwEditingDate;
+  if(bwEditingDate) bodyweights=bodyweights.filter(b=>b.date!==bwEditingDate);
   bodyweights=bodyweights.filter(b=>b.date!==date);
   bodyweights.push({date,weight:val});
   bodyweights.sort((a,b)=>a.date.localeCompare(b.date));
   save(KEY_BW,bodyweights);
+  resetBwForm();
+  toast(wasEditing?'体重を更新しました':'体重を保存しました');
+  renderBwList();renderHistory();refreshDashboard();
+}
+function editBodyweight(date){
+  const b=bodyweights.find(x=>x.date===date);if(!b)return;
+  document.getElementById('bwDate').value=b.date;
+  document.getElementById('bwVal').value=b.weight;
+  bwEditingDate=b.date;
+  document.getElementById('bwSaveBtn').textContent='体重を更新';
+  document.getElementById('bwCancelBtn').style.display='';
+  document.getElementById('bwCard').classList.add('editing');
+  document.getElementById('bwCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function delBodyweight(date){
+  if(!confirm('この体重記録を削除しますか？'))return;
+  bodyweights=bodyweights.filter(b=>b.date!==date);
+  save(KEY_BW,bodyweights);
+  if(bwEditingDate===date) resetBwForm();
+  renderBwList();renderHistory();refreshDashboard();
+  toast('削除しました');
+}
+function resetBwForm(){
+  bwEditingDate=null;
   document.getElementById('bwVal').value='';
-  toast('体重を保存しました');
-  refreshDashboard();
+  document.getElementById('bwDate').value=today();
+  document.getElementById('bwSaveBtn').textContent='体重を保存';
+  document.getElementById('bwCancelBtn').style.display='none';
+  document.getElementById('bwCard').classList.remove('editing');
+}
+function cancelBwEdit(){resetBwForm()}
+function renderBwList(){
+  const wrap=document.getElementById('bwList');
+  if(bodyweights.length===0){wrap.innerHTML='';return}
+  const recent=bodyweights.slice().reverse();
+  wrap.innerHTML='<div class="bw-list-title">記録した体重</div>'+recent.map(b=>`
+    <div class="bw-row">
+      <span class="bw-d">${fmtDate(b.date)}</span>
+      <span class="bw-w">${b.weight} kg</span>
+      <span class="bw-acts">
+        <button class="icon-btn" onclick="editBodyweight('${b.date}')">編集</button>
+        <button class="icon-btn del" onclick="delBodyweight('${b.date}')">削除</button>
+      </span>
+    </div>`).join('');
 }
 
-function saveWorkout(){
-  const date=document.getElementById('woDate').value||today();
-  const type=document.getElementById('woType').value;
-  const notes=document.getElementById('woNotes').value.trim();
+/* ---- Workout ---- */
+function collectEntries(){
   const entries=[];
   document.querySelectorAll('#exRows .log-ex-row').forEach(row=>{
     const name=row.querySelector('.ex-name-in').value;
@@ -518,17 +614,54 @@ function saveWorkout(){
     const s=parseInt(row.querySelector('.ex-s').value)||null;
     if(w||r||s) entries.push({name,w,r,s});
   });
+  return entries;
+}
+function saveWorkout(){
+  const date=document.getElementById('woDate').value||today();
+  const type=document.getElementById('woType').value;
+  const notes=document.getElementById('woNotes').value.trim();
+  const entries=collectEntries();
   if(entries.length===0&&!notes){toast('種目かメモを入力してください');return}
-  workouts.push({id:Date.now(),date,type,notes,entries});
+  const wasEditing=!!editingId;
+  if(editingId){
+    const idx=workouts.findIndex(w=>w.id===editingId);
+    if(idx>-1) workouts[idx]={...workouts[idx],date,type,notes,entries};
+  }else{
+    workouts.push({id:Date.now(),date,type,notes,entries});
+  }
   workouts.sort((a,b)=>b.date.localeCompare(a.date));
   save(KEY_WO,workouts);
+  resetWoForm();
+  toast(wasEditing?'記録を更新しました':'トレーニングを保存しました');
+  renderHistory();refreshDashboard();
+}
+function editWorkout(id){
+  const w=workouts.find(x=>x.id===id);if(!w)return;
+  document.getElementById('woDate').value=w.date;
+  const sel=document.getElementById('woType');
+  [...sel.options].forEach((o,i)=>{if(o.value===w.type)sel.selectedIndex=i});
+  document.getElementById('woNotes').value=w.notes||'';
+  document.getElementById('exRows').innerHTML='';
+  if(!w.entries||w.entries.length===0) addExRow('バーベルベンチプレス');
+  else w.entries.forEach(e=>addExRow(e.name,e.w||'',e.r||'',e.s||''));
+  editingId=id;
+  document.getElementById('woSaveBtn').textContent='記録を更新';
+  document.getElementById('woCancelBtn').style.display='';
+  document.getElementById('woCard').classList.add('editing');
+  document.getElementById('woCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function resetWoForm(){
+  editingId=null;
   document.getElementById('woNotes').value='';
   document.getElementById('exRows').innerHTML='';
-  addExRow("バーベルベンチプレス");
-  toast('トレーニングを保存しました');
-  renderHistory();
-  refreshDashboard();
+  addExRow('バーベルベンチプレス');
+  document.getElementById('woDate').value=today();
+  document.getElementById('woType').selectedIndex=0;
+  document.getElementById('woSaveBtn').textContent='トレーニングを保存';
+  document.getElementById('woCancelBtn').style.display='none';
+  document.getElementById('woCard').classList.remove('editing');
 }
+function cancelEdit(){resetWoForm()}
 
 /* ============ HISTORY ============ */
 function renderHistory(){
@@ -554,7 +687,10 @@ function renderHistory(){
       </div>
       ${exs}
       ${w.notes?`<div class="hist-notes">"${w.notes}"</div>`:''}
-      <button class="hist-del" onclick="delWorkout(${w.id})">この記録を削除</button>
+      <div class="hist-actions">
+        <button class="icon-btn" onclick="editWorkout(${w.id})">編集</button>
+        <button class="icon-btn del" onclick="delWorkout(${w.id})">削除</button>
+      </div>
     </div>`;
   }).join('');
 }
@@ -687,7 +823,7 @@ function importData(ev){
       if(d.bodyweights)bodyweights=d.bodyweights;
       if(d.workouts)workouts=d.workouts;
       save(KEY_BW,bodyweights);save(KEY_WO,workouts);
-      renderHistory();refreshDashboard();
+      renderHistory();renderBwList();refreshDashboard();
       toast('データを読み込みました');
     }catch(err){toast('読み込みに失敗しました')}
   };
@@ -698,6 +834,7 @@ function importData(ev){
 document.getElementById('bwDate').value=today();
 document.getElementById('woDate').value=today();
 renderHistory();
+renderBwList();
 refreshDashboard();
 </script>
 </body>
